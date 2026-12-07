@@ -33,7 +33,7 @@ public sealed class SchemaInitializer
         await InitializationLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_initialized || !_options.AutoInitializeSchema)
+            if (_initialized)
             {
                 return;
             }

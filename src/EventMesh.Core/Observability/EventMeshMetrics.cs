@@ -5,8 +5,9 @@ namespace EventMesh.Core.Observability;
 /// <summary>
 /// System.Diagnostics.Metrics instrumentation for EventMesh messaging operations.
 /// </summary>
-public sealed class EventMeshMetrics
+public sealed class EventMeshMetrics : IDisposable
 {
+    private readonly Meter _meter;
     private readonly Counter<long> _messagesPublished;
     private readonly Counter<long> _messagesConsumed;
     private readonly Counter<long> _messagesRetried;
@@ -21,38 +22,38 @@ public sealed class EventMeshMetrics
     /// </summary>
     public EventMeshMetrics()
     {
-        var meter = new Meter(EventMeshActivitySource.Name, "1.0.0");
+        _meter = new Meter(EventMeshActivitySource.Name, "1.0.0");
 
-        _messagesPublished = meter.CreateCounter<long>(
+        _messagesPublished = _meter.CreateCounter<long>(
             "eventmesh.messages.published",
             description: "Total messages published through the mesh.");
 
-        _messagesConsumed = meter.CreateCounter<long>(
+        _messagesConsumed = _meter.CreateCounter<long>(
             "eventmesh.messages.consumed",
             description: "Total messages consumed through the mesh.");
 
-        _messagesRetried = meter.CreateCounter<long>(
+        _messagesRetried = _meter.CreateCounter<long>(
             "eventmesh.messages.retried",
             description: "Total message consumption retries.");
 
-        _messagesDeadLettered = meter.CreateCounter<long>(
+        _messagesDeadLettered = _meter.CreateCounter<long>(
             "eventmesh.messages.dead_lettered",
             description: "Total messages routed to dead-letter destinations.");
 
-        _publishFailures = meter.CreateCounter<long>(
+        _publishFailures = _meter.CreateCounter<long>(
             "eventmesh.publish.failures",
             description: "Total publish operation failures.");
 
-        _consumeFailures = meter.CreateCounter<long>(
+        _consumeFailures = _meter.CreateCounter<long>(
             "eventmesh.consume.failures",
             description: "Total consume operation failures.");
 
-        _publishDuration = meter.CreateHistogram<double>(
+        _publishDuration = _meter.CreateHistogram<double>(
             "eventmesh.publish.duration",
             unit: "ms",
             description: "Duration of publish operations in milliseconds.");
 
-        _consumeDuration = meter.CreateHistogram<double>(
+        _consumeDuration = _meter.CreateHistogram<double>(
             "eventmesh.consume.duration",
             unit: "ms",
             description: "Duration of consume operations in milliseconds.");
@@ -120,6 +121,14 @@ public sealed class EventMeshMetrics
     public void RecordConsumeDuration(double durationMs, string? destination = null, string? messageType = null)
     {
         _consumeDuration.Record(durationMs, CreateTags(destination, messageType));
+    }
+
+    /// <summary>
+    /// Releases the meter that owns the instruments.
+    /// </summary>
+    public void Dispose()
+    {
+        _meter.Dispose();
     }
 
     private static KeyValuePair<string, object?>[] CreateTags(string? destination, string? messageType)

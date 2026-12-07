@@ -34,8 +34,14 @@ internal sealed class BrokerTransportProvider : IAsyncDisposable
 
         try
         {
-            _transport ??= await _factory.CreateTransportAsync(_settings, cancellationToken);
-            return _transport;
+            var transport = Volatile.Read(ref _transport);
+            if (transport is null)
+            {
+                transport = await _factory.CreateTransportAsync(_settings, cancellationToken);
+                Volatile.Write(ref _transport, transport);
+            }
+
+            return transport;
         }
         finally
         {

@@ -49,7 +49,13 @@ internal sealed class MessageConsumer<T> : IMessageConsumer where T : notnull
 
     public SubscribeOptions Options { get; }
 
-    public bool IsRunning { get; private set; }
+    private bool _isRunning;
+
+    public bool IsRunning
+    {
+        get => Volatile.Read(ref _isRunning);
+        private set => Volatile.Write(ref _isRunning, value);
+    }
 
     public bool IsPaused { get; private set; }
 
@@ -87,7 +93,8 @@ internal sealed class MessageConsumer<T> : IMessageConsumer where T : notnull
 
         try
         {
-            if (!IsRunning)
+            // Second half of the double check: another caller may have stopped the consumer while this one waited.
+            if (!Volatile.Read(ref _isRunning))
             {
                 return;
             }
