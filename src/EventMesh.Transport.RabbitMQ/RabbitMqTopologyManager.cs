@@ -45,7 +45,7 @@ internal sealed class RabbitMqTopologyManager
         await _topologyLock.WaitAsync(cancellationToken);
         try
         {
-            if (_delayedPluginDetectionCompleted)
+            if (Volatile.Read(ref _delayedPluginDetectionCompleted))
             {
                 return;
             }

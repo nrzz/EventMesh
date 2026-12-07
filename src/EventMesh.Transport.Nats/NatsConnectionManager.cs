@@ -35,9 +35,9 @@ public sealed class NatsConnectionManager : IAsyncDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_client is not null)
+            if (Volatile.Read(ref _client) is { } existingClient)
             {
-                return _client;
+                return existingClient;
             }
 
             var opts = BuildOptions();

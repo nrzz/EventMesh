@@ -54,9 +54,9 @@ public sealed class AzureServiceBusConnection : IAsyncDisposable
         _initializationLock.Wait();
         try
         {
-            if (_client is not null)
+            if (Volatile.Read(ref _client) is { } existingClient)
             {
-                return _client;
+                return existingClient;
             }
 
             var connectionString = GetConnectionString();
@@ -82,9 +82,9 @@ public sealed class AzureServiceBusConnection : IAsyncDisposable
         _initializationLock.Wait();
         try
         {
-            if (_administrationClient is not null)
+            if (Volatile.Read(ref _administrationClient) is { } existingClient)
             {
-                return _administrationClient;
+                return existingClient;
             }
 
             var connectionString = GetConnectionString();

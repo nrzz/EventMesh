@@ -184,9 +184,9 @@ public sealed class GooglePubSubTopologyManager : IAsyncDisposable
         await _clientLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_publisherApiClient is not null)
+            if (Volatile.Read(ref _publisherApiClient) is { } existingClient)
             {
-                return _publisherApiClient;
+                return existingClient;
             }
 
             _publisherApiClient = await new PublisherServiceApiClientBuilder
@@ -215,9 +215,9 @@ public sealed class GooglePubSubTopologyManager : IAsyncDisposable
         await _clientLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_subscriberApiClient is not null)
+            if (Volatile.Read(ref _subscriberApiClient) is { } existingClient)
             {
-                return _subscriberApiClient;
+                return existingClient;
             }
 
             _subscriberApiClient = await new SubscriberServiceApiClientBuilder

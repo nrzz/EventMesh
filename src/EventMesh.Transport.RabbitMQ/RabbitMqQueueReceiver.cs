@@ -46,7 +46,7 @@ internal sealed class RabbitMqQueueReceiver : IAsyncDisposable
         await _startLock.WaitAsync(cancellationToken);
         try
         {
-            if (_started == 1)
+            if (Volatile.Read(ref _started) == 1)
             {
                 return;
             }
